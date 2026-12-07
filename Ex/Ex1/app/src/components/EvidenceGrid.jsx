@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useAppDispatch, useAppState } from '../context/AppProvider';
+import { useAppDispatch, useAppState } from '../context/appContext';
 import { EVIDENCE_CLIPS } from '../data/clips';
 import { EvidenceCard } from './EvidenceCard';
 

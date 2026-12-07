@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { useAppDispatch } from '../context/AppProvider';
+import { useAppDispatch } from '../context/appContext';
 
 function ThemeToggleBase({ theme }) {
   const dispatch = useAppDispatch();

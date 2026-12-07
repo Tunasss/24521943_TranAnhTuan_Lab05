@@ -1,4 +1,4 @@
-import { useAppDispatch, useAppState } from '../context/AppProvider';
+import { useAppDispatch, useAppState } from '../context/appContext';
 import { ThemeToggle } from './ThemeToggle';
 
 const TABS = [

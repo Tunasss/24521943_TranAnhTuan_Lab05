@@ -1,4 +1,5 @@
-import { AppProvider, useAppState } from './context/AppProvider';
+import { useAppState } from './context/appContext';
+import { AppProvider } from './context/AppProvider';
 import { EvidenceGrid } from './components/EvidenceGrid';
 import { Header } from './components/Header';
 import './App.css';
