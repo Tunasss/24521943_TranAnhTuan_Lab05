@@ -187,12 +187,13 @@ export function ChatWorkspace({ apiBaseUrl = API_BASE_URL, realtimeOptions }) {
       </header>
 
       <div className="chat-workspace-container">
-        <aside
-          id="room-drawer"
-          className="chat-drawer"
-          data-open={drawerOpen}
-          aria-label="Chat rooms"
-        >
+        <div className="chat-workspace-grid">
+          <aside
+            id="room-drawer"
+            className="chat-drawer"
+            data-open={drawerOpen}
+            aria-label="Chat rooms"
+          >
           <h2>Channels</h2>
           <ul className="room-list">
             {ROOMS.map((room) => (
@@ -284,6 +285,7 @@ export function ChatWorkspace({ apiBaseUrl = API_BASE_URL, realtimeOptions }) {
             )}
           </section>
         </main>
+        </div>
       </div>
     </div>
   );

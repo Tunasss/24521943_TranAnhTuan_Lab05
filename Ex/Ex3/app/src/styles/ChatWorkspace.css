@@ -60,6 +60,13 @@
   container-type: inline-size;
   container-name: chatWorkspace;
   width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-workspace-grid {
+  flex: 1;
+  width: 100%;
   display: grid;
   grid-template-columns: minmax(220px, 280px) 1fr;
 }
@@ -114,12 +121,8 @@
   color: #e2e8f0;
 }
 
-.drawer-toggle {
-  display: none;
-}
-
 @container chatWorkspace (max-width: 600px) {
-  .chat-workspace-container {
+  .chat-workspace-grid {
     grid-template-columns: 1fr;
   }
 
@@ -131,12 +134,6 @@
 
   .chat-drawer[data-open='true'] {
     display: flex;
-  }
-}
-
-@media (max-width: 640px) {
-  .drawer-toggle {
-    display: inline-flex;
   }
 }
 
@@ -238,6 +235,16 @@
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
+}
+
+.drawer-toggle {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .drawer-toggle {
+    display: inline-flex;
+  }
 }
 
 .chat-send-btn {
