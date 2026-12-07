@@ -1,0 +1,42 @@
+export const FALLBACK_REELS = [
+  {
+    _id: '66f000000000000000000001',
+    title: 'Synthetic Handcam POV 01 - Erangel Recoil Calibration',
+    videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+    fps: 60.0,
+    verticalRecoilDeg: 14.2,
+    endorsements: 12,
+  },
+  {
+    _id: '66f000000000000000000002',
+    title: 'Synthetic Handcam POV 02 - Miramar Tracking Sample',
+    videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+    fps: 59.8,
+    verticalRecoilDeg: 13.6,
+    endorsements: 8,
+  },
+  {
+    _id: '66f000000000000000000003',
+    title: 'Synthetic Handcam POV 03 - Taego Burst Benchmark',
+    videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+    fps: 60.0,
+    verticalRecoilDeg: 14.5,
+    endorsements: 19,
+  },
+  {
+    _id: '66f000000000000000000004',
+    title: 'Synthetic Handcam POV 04 - Vikendi Optics Sweep',
+    videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+    fps: 59.5,
+    verticalRecoilDeg: 12.9,
+    endorsements: 5,
+  },
+  {
+    _id: '66f000000000000000000005',
+    title: 'Synthetic Handcam POV 05 - Rondo Frame Sync Check',
+    videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+    fps: 59.9,
+    verticalRecoilDeg: 13.8,
+    endorsements: 15,
+  },
+];
