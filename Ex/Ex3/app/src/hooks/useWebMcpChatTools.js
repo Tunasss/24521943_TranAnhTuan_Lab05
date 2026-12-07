@@ -35,7 +35,10 @@ export function useWebMcpChatTools({
   enabled = true,
 } = {}) {
   const configRef = useRef({ apiBaseUrl, getToken, onMessageSent });
-  configRef.current = { apiBaseUrl, getToken, onMessageSent };
+
+  useEffect(() => {
+    configRef.current = { apiBaseUrl, getToken, onMessageSent };
+  }, [apiBaseUrl, getToken, onMessageSent]);
 
   useEffect(() => {
     if (!enabled) return undefined;

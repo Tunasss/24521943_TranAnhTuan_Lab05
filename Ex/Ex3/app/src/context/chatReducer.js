@@ -29,16 +29,16 @@ export function chatReducer(state, action) {
       };
     case 'SET_MESSAGES': {
       const seen = new Set();
-      const deduped = [];
-      for (const msg of action.payload || []) {
+      const merged = [];
+      for (const msg of [...(action.payload || []), ...state.messages]) {
         if (msg && msg._id && !seen.has(msg._id)) {
           seen.add(msg._id);
-          deduped.push(msg);
+          merged.push(msg);
         }
       }
       return {
         ...state,
-        messages: deduped,
+        messages: merged,
       };
     }
     case 'APPEND_MESSAGE': {

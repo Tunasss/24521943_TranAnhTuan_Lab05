@@ -7,7 +7,10 @@ export const CHAT_EVENT_NAME = 'chat-message';
 export function useRealtimeRoom(roomId, options = {}) {
   const dispatch = useChatDispatch();
   const optionsRef = useRef(options);
-  optionsRef.current = options;
+
+  useEffect(() => {
+    optionsRef.current = options;
+  }, [options]);
 
   useEffect(() => {
     const pusherKey = optionsRef.current.pusherKey ?? import.meta.env.VITE_PUSHER_KEY;
