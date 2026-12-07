@@ -2,7 +2,9 @@ import { LogIn, LogOut, Menu, Send, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useChatDispatch, useChatState } from '../context/chatContext';
 import { ROOMS } from '../context/chatReducer';
+import { useEvidenceMcp } from '../hooks/useEvidenceMcp';
 import { useRealtimeRoom } from '../hooks/useRealtimeRoom';
+import { useWebMcpChatTools } from '../hooks/useWebMcpChatTools';
 import {
   getCurrentIdToken,
   isFirebaseConfigured,
@@ -10,6 +12,7 @@ import {
   signOutUser,
   subscribeToAuthState,
 } from '../lib/firebase';
+import { createWebMcpMockHarness } from '../lib/webmcpMock';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001';
 
@@ -19,8 +22,34 @@ export function ChatWorkspace({ apiBaseUrl = API_BASE_URL, realtimeOptions }) {
   const [draft, setDraft] = useState('');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [webMcpReady, setWebMcpReady] = useState(
+    () => typeof navigator !== 'undefined' && 'modelContext' in navigator
+  );
 
   useRealtimeRoom(roomId, realtimeOptions);
+  useEvidenceMcp(webMcpReady);
+  useWebMcpChatTools({
+    apiBaseUrl,
+    enabled: webMcpReady,
+    onMessageSent: (saved) => {
+      dispatch({ type: 'APPEND_MESSAGE', payload: saved });
+    },
+  });
+
+  const handleEnableMockWebMcp = () => {
+    if (typeof navigator !== 'undefined' && !('modelContext' in navigator)) {
+      Object.defineProperty(navigator, 'modelContext', {
+        value: createWebMcpMockHarness(),
+        configurable: true,
+        writable: true,
+      });
+    }
+    setWebMcpReady(true);
+    dispatch({
+      type: 'SET_STATUS',
+      payload: 'WebMCP mock harness enabled (searchEvidenceClips and sendSupportMessage registered)',
+    });
+  };
 
   useEffect(() => {
     return subscribeToAuthState((firebaseUser) => {
@@ -240,6 +269,20 @@ export function ChatWorkspace({ apiBaseUrl = API_BASE_URL, realtimeOptions }) {
               <span>Send</span>
             </button>
           </form>
+
+          <section className="mcp-panel" aria-label="WebMCP agent status">
+            <p>
+              <strong>WebMCP Status:</strong>{' '}
+              {webMcpReady
+                ? 'Active (searchEvidenceClips [readOnly] and sendSupportMessage [consent-gated])'
+                : 'Browser navigator.modelContext not detected (experimental API)'}
+            </p>
+            {!webMcpReady && (
+              <button type="button" className="mcp-btn" onClick={handleEnableMockWebMcp}>
+                Enable Local WebMCP Test Harness
+              </button>
+            )}
+          </section>
         </main>
       </div>
     </div>
