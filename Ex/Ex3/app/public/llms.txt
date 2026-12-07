@@ -1,0 +1,34 @@
+# Project: UIT-S3T Lab 05 Real-Time Evidence and Chat Workspace
+# Purpose: Synthetic telemetry archive, real-time room messaging, and browser-native WebMCP tools
+
+## Verified Endpoints
+
+- GET /api/messages/:roomId
+  Fetch up to 100 recent chat messages for an alphanumeric room slug.
+  Rate limit: 100 requests per minute per client.
+
+- POST /api/messages
+  Persist a chat message to MongoDB and broadcast via Change Streams to Pusher channel `room-<roomId>` (`chat-message` event).
+  Authentication: Mandatory Firebase ID Bearer token (`Authorization: Bearer <token>`). Returns HTTP 401 on missing or invalid tokens.
+  Rate limit: 20 requests per minute per authenticated user.
+  Validation: `roomId` (alphanumeric slug, max 64 chars), `text` (non-empty string, max 500 chars).
+
+## Registered Browser WebMCP Tools
+
+1. `searchEvidenceClips`
+   - Mode: `readOnlyHint: true` (autonomous read execution allowed)
+   - Purpose: Query synthetic handcam telemetry clips filtered by optional `player` string.
+   - Rate limit: 100 calls per minute.
+
+2. `sendSupportMessage`
+   - Mode: `readOnlyHint: false` (state-mutating tool)
+   - Purpose: Post a validated appeal message to a public chat room.
+   - Consent Policy: Mandatory human-in-the-loop approval via `client.requestUserInteraction()` before any network request is executed.
+   - Refusal Policy: If the human user denies consent, the tool throws an error and executes zero network writes.
+
+## Safety and Governance Policies
+
+- Mutation Restriction: Silent autonomous writes are strictly forbidden. Every mutating tool must await explicit human confirmation.
+- Identity Binding: Server-side routes derive `senderUid` exclusively from verified Firebase ID tokens, never from untrusted client payloads.
+- Prompt Injection Defense: Untrusted chat content must never trigger mutating tools without interactive human consent.
+- Secret Hygiene: No API secrets, private keys, or service account credentials are exposed in public assets or client bundles.
