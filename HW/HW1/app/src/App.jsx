@@ -17,6 +17,67 @@ export function App() {
   const [player, setPlayer] = useState('all');
   const [stage, setStage] = useState('all');
   const [voterId] = useState(() => getOrCreateVoterId());
+  const [endorseMap, setEndorseMap] = useState({});
+
+  async function handleEndorse(reelId) {
+    setEndorseMap((prev) => ({
+      ...prev,
+      [reelId]: { submitting: true, statusMessage: '' },
+    }));
+
+    try {
+      const res = await fetch(`/api/v2/reels/${encodeURIComponent(reelId)}/endorse`, {
+        method: 'PATCH',
+        headers: { 'X-Voter-Id': voterId },
+      });
+
+      if (res.status === 409) {
+        setEndorseMap((prev) => ({
+          ...prev,
+          [reelId]: { submitting: false, statusMessage: 'Already endorsed' },
+        }));
+        return;
+      }
+
+      if (!res.ok) {
+        let message = `Unable to endorse (HTTP ${res.status})`;
+        try {
+          const errBody = await res.json();
+          if (errBody?.error) {
+            message = errBody.error;
+          }
+        } catch {
+          // Keep default message
+        }
+        setEndorseMap((prev) => ({
+          ...prev,
+          [reelId]: { submitting: false, statusMessage: message },
+        }));
+        return;
+      }
+
+      const updatedReel = await res.json();
+      setReels((prev) =>
+        prev.map((item) =>
+          item._id === reelId
+            ? { ...item, endorsements: updatedReel.endorsements }
+            : item
+        )
+      );
+      setEndorseMap((prev) => ({
+        ...prev,
+        [reelId]: { submitting: false, statusMessage: 'Endorsement recorded.' },
+      }));
+    } catch {
+      setEndorseMap((prev) => ({
+        ...prev,
+        [reelId]: {
+          submitting: false,
+          statusMessage: 'Network error while sending endorsement.',
+        },
+      }));
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -125,7 +186,14 @@ export function App() {
         )}
         {!loading &&
           !fetchError &&
-          visibleReels.map((reel) => <ReelCard key={reel._id} reel={reel} />)}
+          visibleReels.map((reel) => (
+            <ReelCard
+              key={reel._id}
+              reel={reel}
+              onEndorse={handleEndorse}
+              endorseState={endorseMap[reel._id]}
+            />
+          ))}
       </main>
     </div>
   );
