@@ -1,0 +1,18 @@
+# Voluntary crawler policy (note: robots.txt is advisory, not a security boundary)
+
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /internal/
+
+# Explicitly allow public documentation/discovery while disallowing internal routes for AI crawlers
+User-agent: GPTBot
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /internal/
+
+User-agent: ClaudeBot
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /internal/
