@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { NewsTicker } from './components/NewsTicker';
+import { ReelCard } from './components/ReelCard';
 import { getOrCreateVoterId } from './utils/voterId';
 import './App.css';
 
@@ -108,6 +110,8 @@ export function App() {
         </div>
       </header>
 
+      <NewsTicker />
+
       <main id="reels-feed" tabIndex={-1} className="reels-feed">
         {loading && (
           <p role="status" className="feed-status">
@@ -121,11 +125,7 @@ export function App() {
         )}
         {!loading &&
           !fetchError &&
-          visibleReels.map((reel) => (
-            <article key={reel._id} className="reel-card">
-              <h2>{reel.title}</h2>
-            </article>
-          ))}
+          visibleReels.map((reel) => <ReelCard key={reel._id} reel={reel} />)}
       </main>
     </div>
   );
