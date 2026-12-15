@@ -1,0 +1,72 @@
+﻿=== HW3 VERIFICATION & SECRETS HYGIENE LOG ===
+
+--- SERVER TESTS ---
+
+> hw3-server@1.0.0 test
+> vitest run --pool=forks --poolOptions.forks.singleFork
+
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mD:/Study/Web Application Development/LAB/LAB05/HW/HW3/server[39m
+
+ [32m✓[39m server.test.js [2m([22m[2m4 tests[22m[2m)[22m[33m 1375[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 21:12:46
+[2m   Duration [22m 2.76s[2m (transform 71ms, setup 0ms, collect 1.07s, tests 1.38s, environment 0ms, prepare 134ms)[22m
+
+
+--- CLIENT LINT ---
+
+> app@0.0.0 lint
+> oxlint
+
+
+  ! eslint(no-unused-vars): Variable 'user' is declared but never used. Unused variables should start with a '_'.
+     ,-[src/hw3.test.jsx:113:11]
+ 112 |   it('validates empty message input with role="alert" and renders chat log with aria-live="polite"', async () => {
+ 113 |     const user = userEvent.setup();
+     :           ^^|^
+     :             `-- 'user' is declared here
+ 114 |     globalThis.fetch = vi.fn().mockResolvedValue({
+     `----
+  help: Consider removing this declaration.
+
+Found 1 warning and 0 errors.
+Finished in 17ms on 15 files with 104 rules using 8 threads.
+
+--- CLIENT TESTS ---
+
+> app@0.0.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/Study/Web Application Development/LAB/LAB05/HW/HW3/app[39m
+
+ [32m✓[39m src/hw3.test.jsx [2m([22m[2m4 tests[22m[2m)[22m[33m 350[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 21:12:51
+[2m   Duration [22m 1.82s[2m (environment 47%, tests 22%, setup 11%, import 10%, transform 9%, worker 1%)[22m
+
+
+--- CLIENT BUILD ---
+
+> app@0.0.0 build
+> vite build
+
+[36mvite v8.4.4 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 39 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.41 kB │ gzip:   0.29 kB
+dist/assets/index-CZe8EjvU.css    3.75 kB │ gzip:   1.32 kB
+dist/assets/index-v9YUVk4X.js   396.22 kB │ gzip: 120.56 kB
+
+[32m✓ built in 234ms[39m
+
+--- SECRETS AUDIT ---
+Tracked .env/serviceAccount files: 0
+Secret pattern hits in HW git history: 0

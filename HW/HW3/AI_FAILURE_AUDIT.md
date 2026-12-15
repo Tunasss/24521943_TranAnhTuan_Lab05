@@ -43,3 +43,27 @@ Adding `messages` to the `useEffect` dependency array tears down and opens a bra
 
 ### Fix applied
 Restricted `useRealtimeRoom` dependencies strictly to `[roomId, dispatch]` (leveraging `useReducer`'s referentially stable `dispatch`) and performed full cleanup (`channel.unbind_all()`, `pusher.unsubscribe(channelName)`, `pusher.disconnect()`). Verified via Vitest that receiving 20 messages keeps strictly 1 WebSocket connection open.
+
+## Audit Entry 3: Synchronous `setState` Inside Early-Return `useEffect` Branch Flagged by `oxlint`
+
+### Prompt
+> Implement `useRoomHistory` to fetch authenticated room messages with `AbortController` and reset loading/error when unauthenticated.
+
+### Faulty output
+```js
+useEffect(() => {
+  if (!roomId || !user) {
+    setLoading(false); // Triggered react(set-state-in-effect) lint warning
+    setError('');
+    return undefined;
+  }
+  // ...
+}, [roomId, user, dispatch]);
+```
+
+### Root cause
+`oxlint` (`react/set-state-in-effect`) flagged synchronous `setLoading(false)` inside the effect body because it forces a redundant cascading render when `user` is `null` instead of deriving the idle state directly during render.
+
+### Fix applied
+Stored `{ loadedKey, error }` updated only inside asynchronous fetch completion callbacks, and derived `loading = Boolean(requestKey) && status.loadedKey !== requestKey` synchronously during render. Re-ran `npm run lint` and confirmed `0 warnings and 0 errors`.
+
