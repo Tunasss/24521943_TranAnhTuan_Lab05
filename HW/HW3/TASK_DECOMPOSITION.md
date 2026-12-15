@@ -1,0 +1,16 @@
+# Task Decomposition - HW3: Multi-Room Chat, Auth Guard and Deployment
+
+## Work Breakdown Structure
+
+| ID | Task | Deliverable | Acceptance criteria | WCAG 2.0 criterion | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1.1 | Create HW3 governance, WBS, contract, and audit files | `project-rules.md`, `TASK_DECOMPOSITION.md`, `CODE_CONTRACT.md`, `AI_FAILURE_AUDIT.md` | English only, WCAG 2.0 AA mapped, secret hygiene rules explicit | 1.3.1 Info and Relationships | Done |
+| 1.2 | Scaffold HW3 server and client with `.env.example` templates | `HW3/server/package.json`, `HW3/server/.env.example`, `HW3/app/package.json`, `HW3/app/.env.example` | Zero `.env` or service account files tracked in Git | 4.1.2 Name, Role, Value | Todo |
+| 2.1 | Implement room whitelist, `Message` model, and `verifyFirebaseToken` guard | `server/rooms.js`, `server/models/Message.js`, `server/middleware/verifyFirebaseToken.js` | `ROOMS = ['appeal-hub', 'hen-ho']`; missing/invalid Bearer returns `401` without leaking `err.message` | 4.1.2 Name, Role, Value | Todo |
+| 2.2 | Implement authenticated `/api/messages`, public `/health`, and per-room Change Streams | `server/app.js`, `server/server.js`, `server/changeStream.js`, `server/server.test.js` | `400` on invalid room; `senderUid`/`senderName` derived from `req.user`; per-room watch streams broadcast without `senderUid` and recover on error/close | 4.1.2 Name, Role, Value | Todo |
+| 3.1 | Implement Firebase v10 modular auth and split-context chat reducer | `app/src/lib/firebase.js`, `app/src/context/chatReducer.js`, `chatContext.js`, `ChatProvider.jsx` | Modular v10 imports only; `SET_ROOM` clears messages; `APPEND_MESSAGE` deduplicates `_id` | 4.1.2 Name, Role, Value | Todo |
+| 4.1 | Implement leak-free `useRealtimeRoom` hook, history loader, and message composer | `app/src/hooks/useRealtimeRoom.js`, `app/src/components/ChatWorkspace.jsx` | `[roomId, dispatch]` deps only; `unbind_all`, `unsubscribe`, `disconnect`; abortable history fetch; accessible `<label>` & `role="alert"` | 3.3.1, 3.3.2, 4.1.2 | Todo |
+| 5.1 | Implement 2-room selector and `@container chatWorkspace (max-width: 600px)` drawer | `app/src/components/RoomList.jsx`, `ChatWorkspace.jsx`, `App.css` | `aria-expanded` & `aria-controls` on toggle `<button>`; `data-open` on drawer; `Escape` closes drawer and returns focus to toggle | 2.1.1 Keyboard, 4.1.2 Name, Role, Value | Todo |
+| 6.1 | Complete WCAG 2.0 AA polish (44px lab targets, 4.5:1 contrast, `:focus-visible`, `role="log"`) | `app/src/index.css`, `app/src/App.css` | High contrast >= 4.5:1, `3px` `:focus-visible`, `role="log"` + `aria-live="polite"`, 0 horizontal scroll | 1.4.3 Contrast (Minimum), 2.4.7 Focus Visible | Todo |
+| 7.1 | Author deployment runbook covering Atlas, Render/Railway, Vercel/Netlify, CORS, Firebase | `HW3/DEPLOYMENT.md`, `HW3/README.md` | Covers env vars, cold-start `/health` ping, `CLIENT_ORIGIN`, and Firebase Authorized domains | 1.3.1 Info and Relationships | Todo |
+| 8.1 | Run server/client tests, secret scan, code contract, and AI failure audit | `app/src/hw3.test.jsx`, `CODE_CONTRACT.md`, `AI_FAILURE_AUDIT.md`, `evidence/` | All Vitest suites pass, lint/build green, 0 secrets in Git history, contract & audit complete | 1.3.1, 2.1.1, 4.1.2 | Todo |
