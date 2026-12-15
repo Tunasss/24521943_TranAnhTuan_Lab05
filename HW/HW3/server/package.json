@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "test": "vitest run"
+    "test": "vitest run --pool=forks --poolOptions.forks.singleFork"
   },
   "dependencies": {
     "cors": "^2.8.5",
