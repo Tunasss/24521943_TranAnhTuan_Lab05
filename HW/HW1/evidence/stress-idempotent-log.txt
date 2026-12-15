@@ -1,0 +1,12 @@
+﻿
+> hw1-server@1.0.0 stress
+> node scripts/stress-idempotent.js
+
+=== HW1 IDEMPOTENT ENDORSEMENT CONCURRENCY STRESS TEST ===
+Target Reel ID: 6b21464024024622686e5acf
+[Case 1] 20 concurrent identical voterId -> 200: 1, 409: 19
+[Case 2] 30 concurrent distinct voterIds -> 200: 30
+[Case 3] Guards -> missingVoter: 400, badVoter: 400, badId: 400, notFound: 404
+[Case 4] DB Consistency -> endorsements=31, AppealSignature.countDocuments=31
+ALL HW1 CONCURRENCY AND IDEMPOTENCY ASSERTIONS PASSED
+
