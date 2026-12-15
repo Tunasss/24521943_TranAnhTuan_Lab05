@@ -1,122 +1,134 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useMemo, useState } from 'react';
+import { getOrCreateVoterId } from './utils/voterId';
+import './App.css';
 
-function App() {
-  const [count, setCount] = useState(0)
+const PLAYERS = [
+  { label: 'All Players', value: 'all' },
+  { label: 'Himass', value: 'Himass' },
+  { label: 'TanVuu', value: 'TanVuu' },
+];
+
+export function App() {
+  const [reels, setReels] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState('');
+  const [player, setPlayer] = useState('all');
+  const [stage, setStage] = useState('all');
+  const [voterId] = useState(() => getOrCreateVoterId());
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadReels() {
+      setLoading(true);
+      setFetchError('');
+      try {
+        const res = await fetch('/api/v2/reels', { signal: controller.signal });
+        if (!res.ok) {
+          throw new Error(`Failed to load reels (HTTP ${res.status})`);
+        }
+        const data = await res.json();
+        if (!controller.signal.aborted) {
+          setReels(Array.isArray(data) ? data : []);
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          return;
+        }
+        if (!controller.signal.aborted) {
+          setFetchError(err instanceof Error ? err.message : 'Unable to fetch reels.');
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadReels();
+    return () => {
+      controller.abort();
+    };
+  }, []);
+
+  const stages = useMemo(() => {
+    const unique = Array.from(new Set(reels.map((r) => r.stage)));
+    return ['all', ...unique];
+  }, [reels]);
+
+  const visibleReels = useMemo(() => {
+    return reels.filter((reel) => {
+      const matchPlayer = player === 'all' || reel.player === player;
+      const matchStage = stage === 'all' || reel.stage === stage;
+      return matchPlayer && matchStage;
+    });
+  }, [reels, player, stage]);
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+    <div className="hw1-shell" data-voter-ready={Boolean(voterId)}>
+      <a href="#reels-feed" className="skip-link">
+        Skip to reels feed
+      </a>
+      <header className="top-bar">
+        <div className="brand">
+          <h1>Telemetry Reels Feed</h1>
+          <p className="neutral-banner">
+            Community-submitted, unverified illustrative telemetry samples.
           </p>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
 
-      <div className="ticks"></div>
+        <div className="filter-controls">
+          <div className="filter-group" role="group" aria-label="Filter by player">
+            {PLAYERS.map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                className={player === item.value ? 'filter-btn active' : 'filter-btn'}
+                aria-pressed={player === item.value}
+                onClick={() => setPlayer(item.value)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+          <div className="filter-group" role="group" aria-label="Filter by stage">
+            {stages.map((item) => (
+              <button
+                key={item}
+                type="button"
+                className={stage === item ? 'filter-btn active' : 'filter-btn'}
+                aria-pressed={stage === item}
+                onClick={() => setStage(item)}
+              >
+                {item === 'all' ? 'All Stages' : item}
+              </button>
+            ))}
+          </div>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      </header>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      <main id="reels-feed" tabIndex={-1} className="reels-feed">
+        {loading && (
+          <p role="status" className="feed-status">
+            Loading telemetry reels...
+          </p>
+        )}
+        {fetchError && (
+          <p role="alert" className="feed-error">
+            {fetchError}
+          </p>
+        )}
+        {!loading &&
+          !fetchError &&
+          visibleReels.map((reel) => (
+            <article key={reel._id} className="reel-card">
+              <h2>{reel.title}</h2>
+            </article>
+          ))}
+      </main>
+    </div>
+  );
 }
 
-export default App
+export default App;
