@@ -1,0 +1,8 @@
+﻿
+src\components\ReelCard.jsx:1:import { useEffect, useRef, useState } from 'react';
+src\components\ReelCard.jsx:9:  useEffect(() => {
+src\App.jsx:1:import { useEffect, useMemo, useState } from 'react';
+src\App.jsx:82:  useEffect(() => {
+
+
+
