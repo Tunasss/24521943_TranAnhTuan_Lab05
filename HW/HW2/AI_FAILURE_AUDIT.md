@@ -20,3 +20,21 @@ Importing an unverified package `@webmcp/runtime` breaks `npm install` and intro
 
 ### Fix applied
 Avoided installing `@webmcp/runtime` and implemented every tool handler with the standard signature `async execute(params, client)`, guarding `client.requestUserInteraction` explicitly before staging any draft appeal.
+
+## Audit Entry 2: Control-Character Regex Gluing Words Across Newlines and Tabs in `sanitizeUntrustedText`
+
+### Prompt
+> Write `sanitizeUntrustedText(s)` to strip control characters, zero-width and bidi Unicode characters, collapse whitespace, and cap at 500 characters.
+
+### Faulty output
+```js
+const UNSAFE_CHARS_REGEX = /[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
+// Input "test\n\tline" produced "testline" instead of "test line"
+```
+
+### Root cause
+The range `\u0000-\u001F` includes `\t` (`\u0009`), `\n` (`\u000A`), and `\r` (`\u000D`). Running `.replace(UNSAFE_CHARS_REGEX, '')` before `.replace(/\s+/g, ' ')` deleted line breaks and tabs instead of collapsing them into spaces, failing the Vitest assertion (`expected 'Helloworld! testline' to be 'Helloworld! test line'`).
+
+### Fix applied
+Narrowed the control-character range to `[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]` so `\t`, `\n`, and `\r` are preserved for whitespace collapsing. Re-ran `npm test` and verified 5/5 tests pass.
+
