@@ -1,0 +1,16 @@
+# Task Decomposition - HW2: Agentic WebMCP Copilot
+
+## Work Breakdown Structure
+
+| ID | Task | Deliverable | Acceptance criteria | WCAG 2.0 criterion | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1.1 | Author HW2 governance rules, WBS, contract, data sources, and audit docs | `project-rules.md`, `TASK_DECOMPOSITION.md`, `CODE_CONTRACT.md`, `DATA_SOURCES.md`, `AI_FAILURE_AUDIT.md` | Plain English, neutral wording, WCAG 2.0 AA criteria mapped, zero emojis | 1.3.1 Info and Relationships | Done |
+| 1.2 | Scaffold Vite React 19 client with `zod` and `vitest` | `HW2/app/package.json`, `HW2/app/vite.config.js`, `HW2/app/src/setupTests.js` | `npm test`, `npm run lint`, and `npm run build` execute cleanly | 4.1.2 Name, Role, Value | Todo |
+| 2.1 | Create illustrative telemetry and ban-log JSON datasets and shared services | `app/src/data/telemetry.json`, `banLog.json`, `app/src/services/evidenceService.js` | Pure `queryTelemetry`, `compareBanTimeline` (neutral delta), and `stageAppeal` (draft only) | 1.3.1 Info and Relationships | Todo |
+| 3.1 | Implement Zod `.strict()` schemas, sanitizer, and 100 req/min rate limiter | `app/src/agent/schemas.js`, `sanitize.js`, `rateLimit.js` + unit tests | Tests verify zero-width/bidi removal, 500-char cap, non-string coercion, strict schema rejection, and 101st call rejection | 3.3.1 Error Identification | Todo |
+| 3.2 | Register read-only WebMCP tools (`queryEvidenceTelemetry`, `compareBanTimeline`) | `app/src/agent/useWebMcpTools.js` | Feature guard `if (!('modelContext' in navigator)) return`, `readOnlyHint: true`, Zod validation, rate limit, untrusted notice, cleanup `unregisterTool` | 4.1.2 Name, Role, Value | Todo |
+| 4.1 | Register mutating `draftCommunityAppeal` behind consent gate | `app/src/agent/useWebMcpTools.js` | `readOnlyHint: false`, Zod `.strict()` validation BEFORE `await client.requestUserInteraction`, cancel rejects without staging, approve stages draft | 4.1.2 Name, Role, Value | Todo |
+| 5.1 | Verify prompt-injection boundary and untrusted data sanitization | `app/src/agent/agent.test.js` | Injection string inside telemetry/notes is sanitized, tagged with `notice`, and never triggers `draftCommunityAppeal` | 3.3.1 Error Identification | Todo |
+| 6.1 | Build dual human UI (`TelemetryPanel`, `BanTimelinePanel`, `AppealComposer`, `StagedAppeals`) | `app/src/components/*.jsx`, `app/src/App.jsx`, `app/src/App.css` | Uses shared `evidenceService`; shows human-staged and `agent-staged, user-approved` drafts with Discard; accessible `<label>` and `role="alert"` | 1.3.1, 1.4.3, 2.1.1, 2.4.7, 3.3.1, 3.3.2 | Todo |
+| 7.1 | Add `/public/llms.txt` and `/public/robots.txt` discovery policies | `app/public/llms.txt`, `app/public/robots.txt` | Lists all 3 tools, `readOnlyHint`, 100 req/min read limit, explicit consent policy, untrusted-data warning, and crawler rules | 1.3.1 Info and Relationships | Todo |
+| 8.1 | Add dev-only `mockModelContext`, run full test suite, contract, README, and audit | `app/src/dev/mockModelContext.js`, `CODE_CONTRACT.md`, `README.md`, `AI_FAILURE_AUDIT.md`, `evidence/` | `window.__mcp` dev-only mock; all Vitest, lint, and build checks pass; `CODE_CONTRACT.md` complete | 2.1.1 Keyboard, 4.1.2 Name, Role, Value | Todo |
