@@ -1,0 +1,46 @@
+﻿=== HW2 VERIFICATION LOG ===
+
+--- LINT ---
+
+> app@0.0.0 lint
+> oxlint
+
+Found 0 warnings and 0 errors.
+Finished in 14ms on 17 files with 104 rules using 8 threads.
+
+--- TESTS ---
+
+> app@0.0.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/Study/Web Application Development/LAB/LAB05/HW/HW2/app[39m
+
+ [32m✓[39m src/agent/rateLimit.test.js [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/agent/sanitize.test.js [2m([22m[2m5 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/hw2.test.jsx [2m([22m[2m4 tests[22m[2m)[22m[33m 897[2mms[22m[39m
+   [32m✓[39m HW2 Agentic WebMCP Copilot & Dual Interface [2m(4)[22m
+     [33m[2m✓[22m[39m supports complete human workflow via shared evidenceService without agent[33m 823[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m10 passed[39m[22m[90m (10)[39m
+[2m   Start at [22m 21:04:04
+[2m   Duration [22m 2.26s[2m (environment 54%, tests 23%, setup 10%, import 7%, transform 5%, worker 1%)[22m
+
+
+--- BUILD ---
+
+> app@0.0.0 build
+> vite build
+
+[36mvite v8.4.4 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 124 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.41 kB │ gzip:  0.29 kB
+dist/assets/index-C5et33VY.css    2.87 kB │ gzip:  1.08 kB
+dist/assets/index-CQ5Az2qm.js   320.08 kB │ gzip: 97.37 kB
+
+[32m✓ built in 151ms[39m
+
