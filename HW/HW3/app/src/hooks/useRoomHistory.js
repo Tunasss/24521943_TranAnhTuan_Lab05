@@ -3,21 +3,17 @@ import { useEffect, useState } from 'react';
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
 export function useRoomHistory(roomId, user, dispatch) {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [status, setStatus] = useState({ loadedKey: '', error: '' });
+  const requestKey = roomId && user ? `${roomId}:${user.uid || 'auth'}` : '';
 
   useEffect(() => {
-    if (!roomId || !user) {
-      setLoading(false);
-      setError('');
+    if (!requestKey) {
       return undefined;
     }
 
     const controller = new AbortController();
 
     async function loadHistory() {
-      setLoading(true);
-      setError('');
       try {
         const token = typeof user.getIdToken === 'function' ? await user.getIdToken() : '';
         const res = await fetch(
@@ -35,17 +31,17 @@ export function useRoomHistory(roomId, user, dispatch) {
         const data = await res.json();
         if (!controller.signal.aborted) {
           dispatch({ type: 'SET_HISTORY', payload: data });
+          setStatus({ loadedKey: requestKey, error: '' });
         }
       } catch (err) {
         if (err && err.name === 'AbortError') {
           return;
         }
         if (!controller.signal.aborted) {
-          setError(err instanceof Error ? err.message : 'Failed to load history.');
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
+          setStatus({
+            loadedKey: requestKey,
+            error: err instanceof Error ? err.message : 'Failed to load history.',
+          });
         }
       }
     }
@@ -54,7 +50,10 @@ export function useRoomHistory(roomId, user, dispatch) {
     return () => {
       controller.abort();
     };
-  }, [roomId, user, dispatch]);
+  }, [requestKey, roomId, user, dispatch]);
+
+  const loading = Boolean(requestKey) && status.loadedKey !== requestKey;
+  const error = status.loadedKey === requestKey ? status.error : '';
 
   return { loading, error };
 }
